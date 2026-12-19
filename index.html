@@ -127,7 +127,7 @@ function drawScene(){
   var frac=Math.min(1,ml/CAP);
   if(frac>0){
     var bottom=by+bh*0.95;
-    var wtop=bottom-frac*bh*0.80;
+    var wtop=bottom-Math.pow(frac,0.55)*bh*0.86;
     S.save();
     S.beginPath();
     S.moveTo(bx+4,by);
