@@ -64,8 +64,8 @@ var cv=document.getElementById("table"),S=cv.getContext("2d");
 var W=900,H=560;cv.width=W;cv.height=H;
 
 var TABLE={x:W*0.14,y:H*0.60,w:W*0.72,h:H*0.06};
-var BOWL={x:W*0.56,y:H*0.53,w:W*0.20,h:H*0.10};
-var JUG0={x:W*0.24,y:H*0.44};
+var BOWL={x:W*0.54,y:H*0.50,w:W*0.22,h:H*0.115};
+var JUG0={x:W*0.24,y:TABLE.y-30};
 var CAP=500, ml=0, mlF=0, mlAtStart=0, pours=0, lastPour=0, log=[], lampOn=true;
 var dragging=false, jug={x:JUG0.x,y:JUG0.y}, pouring=false, pourAcc=0, dropped=[], lastT=0;
 var AC=null;
@@ -126,17 +126,18 @@ function drawScene(){
   /* water inside */
   var frac=Math.min(1,ml/CAP);
   if(frac>0){
-    var wtop=by+bh*0.55*(1-frac)+6;
+    var bottom=by+bh*0.95;
+    var wtop=bottom-frac*bh*0.80;
     S.save();
     S.beginPath();
     S.moveTo(bx+4,by);
     S.quadraticCurveTo(bx+bw*0.5,by+bh*1.55,bx+bw-4,by);
     S.closePath();S.clip();
-    var wat=S.createLinearGradient(0,wtop,0,by+bh);
+    var wat=S.createLinearGradient(0,wtop,0,bottom);
     wat.addColorStop(0,"rgba(120,190,215,.92)");wat.addColorStop(1,"rgba(45,110,150,.95)");
     S.fillStyle=wat;
-    S.beginPath();S.ellipse(bx+bw/2,wtop,bw/2-4,7,0,0,6.284);S.fill();
-    S.fillRect(bx,wtop,bw,by+bh-wtop);
+    S.beginPath();S.ellipse(bx+bw/2,wtop,bw/2-8,6,0,0,6.284);S.fill();
+    S.fillRect(bx,wtop,bw,bottom-wtop);
     S.strokeStyle="rgba(220,245,255,.45)";S.lineWidth=1.5;
     S.beginPath();S.ellipse(bx+bw/2,wtop,bw/2-6,5,0,0,6.284);S.stroke();
     S.restore();
