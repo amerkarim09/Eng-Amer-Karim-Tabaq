@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eng Amer Karim — طبق | طبق فخّار على ترابيزة بالليل</title>
+<style>
+:root{--bg:#0b0908;--ink:#f3ead9;--mut:#b3a48c;--acc:#d9a45c;--line:#2a221b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,sans-serif;line-height:1.7}
+header{position:sticky;top:0;z-index:9;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;background:rgba(11,9,8,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.brand{font-weight:700}.brand small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:var(--ink);text-decoration:none;font-size:14px;padding:6px 11px;border-radius:999px;border:1px solid transparent}
+nav a:hover{border-color:var(--acc);color:var(--acc)}
+main{max-width:1080px;margin:0 auto;padding:18px}
+section{margin:26px 0}
+h1{font-size:clamp(26px,5vw,42px);margin:8px 0 6px}
+h2{font-size:20px;margin:0 0 10px;color:var(--acc)}
+p.lead{color:var(--mut);margin:0 0 14px;max-width:62ch}
+.stage{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#120e0b}
+canvas#table{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+.hud{position:absolute;inset-inline:0;bottom:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px}
+.hud span{background:rgba(18,14,11,.86);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--mut)}
+.hud b{color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;cursor:pointer;border-radius:999px;padding:8px 16px;border:1px solid var(--acc);background:transparent;color:var(--acc)}
+button:hover{background:var(--acc);color:#1a1208}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:280px;overflow:auto}
+.log li{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:14px;color:var(--mut)}
+.log li b{color:var(--ink)}
+.about{color:var(--mut);max-width:66ch}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding:18px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Eng Amer Karim<small>طبق — فخّار وميّة</small></div>
+  <nav><a href="#table-sec">الترابيزة</a><a href="#state-sec">الملخص</a><a href="#log-sec">السجل</a><a href="#about-sec">عن الموقع</a></nav>
+</header>
+<main>
+<section id="table-sec">
+  <h1>طبق</h1>
+  <p class="lead">طبق فخّار على ترابيزة خشب في أوضة هادية بالليل، جنبه إبريق ميّة. اسحب الإبريق فوق الطبق — الميّة تنزل، ومستوى الطبق يطلع مع كل قطرة. Esc يطفي النور.</p>
+  <div class="stage">
+    <canvas id="table"></canvas>
+    <div class="hud"><span>في الطبق: <b id="hudMl" data-v="0">0</b> مل</span><span>من <b id="hudCap" data-v="0">500</b></span><span>كبّات: <b id="hudPours" data-v="0">0</b></span><span>آخر كبّة: <b id="hudLast" data-v="0">0</b> مل</span><span>النور: <b id="hudLamp">شغال</b></span></div>
+  </div>
+  <div class="row"><button id="btnEmpty">فضّي الطبق</button><button id="btnLamp">النور</button></div>
+</section>
+<section id="state-sec">
+  <h2>الملخص</h2>
+  <p class="lead">الميّة اللي في الطبق دلوقتي، وعدد الكبّات اللي كبّيتها.</p>
+  <p class="lead">في الطبق <b id="stateMl">0</b> مل من <b id="stateCap">500</b> — كبّات <b id="statePours">0</b>.</p>
+</section>
+<section id="log-sec"><h2>السجل</h2><ul class="log" id="logList"></ul></section>
+<section id="about-sec"><h2>عن الموقع</h2><p class="about">الميّة هنا مش صورة. بتزيد بمعدل ثابت طول ما الإبريق فوق الطبق، والطبق بيسع ٥٠٠ مل بالظبط — لو زاد، الميّة تفيض على الترابيزة وتنزل نقط. السجل بيكتب كل كبّة وبكام مل، والمجموع فوق بيتقري من نفس الحالة اللي مرسومة.</p></section>
+</main>
+<footer>Eng Amer Karim — صُنع بالليل</footer>
+<script>
+window.__errs=[];window.addEventListener("error",function(e){window.__errs.push(String(e.message));});
+(function(){
+var cv=document.getElementById("table"),S=cv.getContext("2d");
+var W=900,H=560;cv.width=W;cv.height=H;
+
+var TABLE={x:W*0.14,y:H*0.60,w:W*0.72,h:H*0.06};
+var BOWL={x:W*0.56,y:H*0.53,w:W*0.20,h:H*0.10};
+var JUG0={x:W*0.24,y:H*0.44};
+var CAP=500, ml=0, pours=0, lastPour=0, log=[], lampOn=true;
+var dragging=false, jug={x:JUG0.x,y:JUG0.y}, pouring=false, pourAcc=0, dropped=[], lastT=0;
+var AC=null;
+
+function drawScene(){
+  /* wall */
+  var wg=S.createLinearGradient(0,0,0,H);
+  wg.addColorStop(0,"#241b14");wg.addColorStop(0.6,"#181110");wg.addColorStop(1,"#0e0907");
+  S.fillStyle=wg;S.fillRect(0,0,W,H);
+  S.strokeStyle="rgba(255,220,170,.035)";S.lineWidth=2;
+  for(var i=0;i<24;i++){var x=i*W/24;S.beginPath();S.moveTo(x,0);S.lineTo(x,H*0.78);S.stroke();}
+  /* floor */
+  var fg=S.createLinearGradient(0,H*0.78,0,H);
+  fg.addColorStop(0,"#2a1c12");fg.addColorStop(1,"#0a0705");
+  S.fillStyle=fg;S.fillRect(0,H*0.78,W,H*0.22);
+  /* lamp */
+  var lx=W*0.86,ly=H*0.10;
+  S.strokeStyle="#2c211a";S.lineWidth=3;S.beginPath();S.moveTo(lx,0);S.lineTo(lx,ly);S.stroke();
+  var shg=S.createLinearGradient(lx-44,0,lx+44,0);
+  shg.addColorStop(0,"#241a12");shg.addColorStop(0.45,"#5c4430");shg.addColorStop(1,"#241a12");
+  S.fillStyle=shg;S.beginPath();S.moveTo(lx-44,ly+28);S.lineTo(lx+44,ly+28);S.lineTo(lx+20,ly-2);S.lineTo(lx-20,ly-2);S.closePath();S.fill();
+  if(lampOn){
+    var lg=S.createRadialGradient(lx,ly+30,6,lx,ly+30,W*0.44);
+    lg.addColorStop(0,"rgba(255,208,140,.26)");lg.addColorStop(0.5,"rgba(255,190,110,.09)");lg.addColorStop(1,"rgba(255,190,110,0)");
+    S.fillStyle=lg;S.beginPath();S.moveTo(lx-20,ly+28);S.lineTo(lx+20,ly+28);S.lineTo(lx+W*0.24,H);S.lineTo(lx-W*0.32,H);S.closePath();S.fill();
+    S.fillStyle="#ffe7b8";S.beginPath();S.ellipse(lx,ly+27,17,6,0,0,6.284);S.fill();
+  }
+  /* table shadow */
+  S.fillStyle="rgba(0,0,0,.45)";
+  S.beginPath();S.ellipse(W*0.5,H*0.86,W*0.40,H*0.03,0,0,6.284);S.fill();
+  /* table legs */
+  S.fillStyle="#33200f";
+  S.fillRect(TABLE.x+30,TABLE.y+TABLE.h,18,H*0.20);
+  S.fillRect(TABLE.x+TABLE.w-48,TABLE.y+TABLE.h,18,H*0.20);
+  /* table top */
+  var tg=S.createLinearGradient(0,TABLE.y,0,TABLE.y+TABLE.h);
+  tg.addColorStop(0,"#6b4a2a");tg.addColorStop(0.5,"#543820");tg.addColorStop(1,"#33200f");
+  S.fillStyle=tg;S.fillRect(TABLE.x,TABLE.y,TABLE.w,TABLE.h);
+  S.fillStyle="rgba(255,230,190,.14)";S.fillRect(TABLE.x,TABLE.y,TABLE.w,3);
+  /* grain */
+  S.strokeStyle="rgba(30,18,8,.25)";S.lineWidth=1;
+  for(var g=1;g<5;g++){var gy=TABLE.y+g*(TABLE.h/5);S.beginPath();S.moveTo(TABLE.x,gy);S.lineTo(TABLE.x+TABLE.w,gy);S.stroke();}
+
+  /* bowl */
+  var bx=BOWL.x, by=BOWL.y, bw=BOWL.w, bh=BOWL.h;
+  S.fillStyle="rgba(0,0,0,.35)";S.beginPath();S.ellipse(bx+bw/2,TABLE.y+4,bw*0.55,10,0,0,6.284);S.fill();
+  /* bowl body */
+  var bg=S.createLinearGradient(bx,0,bx+bw,0);
+  bg.addColorStop(0,"#6e3a26");bg.addColorStop(0.45,"#a4552f");bg.addColorStop(1,"#5b2f1e");
+  S.fillStyle=bg;
+  S.beginPath();
+  S.moveTo(bx,by);
+  S.quadraticCurveTo(bx+bw*0.5,by+bh*1.55,bx+bw,by);
+  S.closePath();S.fill();
+  S.strokeStyle="rgba(30,14,8,.55)";S.lineWidth=2;S.stroke();
+  /* rim */
+  S.fillStyle="#b9653a";S.beginPath();S.ellipse(bx+bw/2,by,bw/2,10,0,0,6.284);S.fill();
+  /* water inside */
+  var frac=Math.min(1,ml/CAP);
+  if(frac>0){
+    var wtop=by+bh*0.55*(1-frac)+6;
+    S.save();
+    S.beginPath();
+    S.moveTo(bx+4,by);
+    S.quadraticCurveTo(bx+bw*0.5,by+bh*1.55,bx+bw-4,by);
+    S.closePath();S.clip();
+    var wat=S.createLinearGradient(0,wtop,0,by+bh);
+    wat.addColorStop(0,"rgba(120,190,215,.92)");wat.addColorStop(1,"rgba(45,110,150,.95)");
+    S.fillStyle=wat;
+    S.beginPath();S.ellipse(bx+bw/2,wtop,bw/2-4,7,0,0,6.284);S.fill();
+    S.fillRect(bx,wtop,bw,by+bh-wtop);
+    S.strokeStyle="rgba(220,245,255,.45)";S.lineWidth=1.5;
+    S.beginPath();S.ellipse(bx+bw/2,wtop,bw/2-6,5,0,0,6.284);S.stroke();
+    S.restore();
+  }
+  /* overflow drips */
+  for(var d=0;d<dropped.length;d++){
+    var dp=dropped[d];
+    S.fillStyle="rgba(120,190,215,.75)";
+    S.beginPath();S.arc(dp.x,dp.y,3.2,0,6.284);S.fill();
+  }
+  /* jug */
+  var jx=jug.x, jy=jug.y;
+  S.fillStyle="rgba(0,0,0,.30)";
+  S.beginPath();S.ellipse(jx+34,TABLE.y+4,40,9,0,0,6.284);S.fill();
+  var jg=S.createLinearGradient(jx,0,jx+70,0);
+  jg.addColorStop(0,"#5c6070");jg.addColorStop(0.45,"#9aa3b5");jg.addColorStop(1,"#4a4e5c");
+  S.fillStyle=jg;
+  S.beginPath();
+  S.moveTo(jx+18,jy-70);
+  S.lineTo(jx+52,jy-70);
+  S.quadraticCurveTo(jx+68,jy-20,jx+54,jy+16);
+  S.quadraticCurveTo(jx+34,jy+30,jx+16,jy+16);
+  S.quadraticCurveTo(jx+2,jy-20,jx+18,jy-70);
+  S.closePath();S.fill();
+  S.strokeStyle="rgba(20,24,30,.55)";S.lineWidth=2;S.stroke();
+  /* spout */
+  S.fillStyle="#8d96a8";
+  S.beginPath();S.moveTo(jx+52,jy-52);S.lineTo(jx+82,jy-62);S.lineTo(jx+86,jy-50);S.lineTo(jx+56,jy-40);S.closePath();S.fill();
+  /* handle */
+  S.strokeStyle="#7b8394";S.lineWidth=7;
+  S.beginPath();S.arc(jx+8,jy-26,20,-1.2,1.6);S.stroke();
+  /* water stream while pouring */
+  if(pouring){
+    var sx0=jx+84, sy0=jy-56, tx0=bx+bw/2, ty0=by-4;
+    S.strokeStyle="rgba(150,210,235,.85)";S.lineWidth=5;S.lineCap="round";
+    S.beginPath();S.moveTo(sx0,sy0);
+    S.quadraticCurveTo((sx0+tx0)/2,(sy0+ty0)/2-6,tx0,ty0);S.stroke();
+    S.strokeStyle="rgba(225,245,255,.6)";S.lineWidth=1.6;
+    S.beginPath();S.moveTo(sx0,sy0);
+    S.quadraticCurveTo((sx0+tx0)/2,(sy0+ty0)/2-6,tx0,ty0);S.stroke();
+  }
+}
+
+function render(){
+  try{ drawScene(); }catch(e){ window.__errs.push("draw:"+e.message); }
+  var hm=document.getElementById("hudMl");
+  hm.textContent=ml;hm.setAttribute("data-v",String(ml));
+  var hc=document.getElementById("hudCap");
+  hc.textContent=CAP;hc.setAttribute("data-v",String(CAP));
+  var hp=document.getElementById("hudPours");
+  hp.textContent=pours;hp.setAttribute("data-v",String(pours));
+  var hl=document.getElementById("hudLast");
+  hl.textContent=lastPour;hl.setAttribute("data-v",String(lastPour));
+  document.getElementById("hudLamp").textContent=lampOn?"شغال":"مطفي";
+  document.getElementById("stateMl").textContent=ml;
+  document.getElementById("stateCap").textContent=CAP;
+  document.getElementById("statePours").textContent=pours;
+  var lg=document.getElementById("logList");
+  lg.innerHTML="";
+  for(var j=log.length-1;j>=0;j--){
+    var li=document.createElement("li");
+    var a=document.createElement("b");a.textContent="كبّة "+(j+1);
+    var b=document.createElement("span");b.textContent=log[j]+" مل";
+    li.appendChild(a);li.appendChild(b);lg.appendChild(li);
+  }
+}
+
+function drip(){
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+    o.type="sine";o.frequency.setValueAtTime(700+Math.random()*300,t);
+    o.frequency.exponentialRampToValueAtTime(300,t+0.12);
+    g.gain.setValueAtTime(0.045,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.16);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+0.17);
+  }catch(e){ window.__errs.push("audio:"+e.message); }
+}
+
+function toCanvas(e){
+  var r=cv.getBoundingClientRect();
+  return [(e.clientX-r.left)*(W/r.width),(e.clientY-r.top)*(H/r.height)];
+}
+function overBowl(){
+  var sx=jug.x+84, sy=jug.y-56;
+  return sx>BOWL.x-30 && sx<BOWL.x+BOWL.w+30 && sy<BOWL.y+20 && sy>BOWL.y-H*0.28;
+}
+
+var raf=null, lastFrame=0;
+function loop(ts){
+  if(!pouring){ raf=null; return; }
+  if(!lastFrame) lastFrame=ts;
+  var dt=Math.min(120,ts-lastFrame); lastFrame=ts;
+  var add=dt*0.09;                     /* ~90 ml per second */
+  pourAcc+=add;
+  var room=CAP-ml;
+  var real=Math.min(add,Math.max(0,room));
+  ml=Math.round(ml+real);
+  if(real<add){ /* overflow */
+    dropped.push({x:BOWL.x+BOWL.w*0.7+Math.random()*20,y:TABLE.y+6,vy:0.6});
+    if(dropped.length>16) dropped.shift();
+  }
+  if(Math.random()<0.06) drip();
+  render();
+  raf=requestAnimationFrame(loop);
+}
+
+cv.addEventListener("pointerdown",function(e){
+  var p=toCanvas(e);
+  if(p[0]>jug.x-30&&p[0]<jug.x+100&&p[1]>jug.y-90&&p[1]<jug.y+40){
+    dragging=true;
+    try{cv.setPointerCapture(e.pointerId);}catch(err){}
+  }
+});
+cv.addEventListener("pointermove",function(e){
+  if(!dragging) return;
+  var p=toCanvas(e);
+  jug.x=p[0]-40; jug.y=p[1]+20;
+  var was=pouring;
+  pouring=overBowl();
+  if(pouring&&!was){ lastFrame=0; if(!raf) raf=requestAnimationFrame(loop); }
+  render();
+});
+cv.addEventListener("pointerup",function(){
+  if(!dragging) return;
+  dragging=false;
+  pouring=false;
+  if(pourAcc>1){
+    pours++;
+    lastPour=Math.round(pourAcc);
+    log.push(Math.round(pourAcc));
+  }
+  pourAcc=0;
+  jug.x=JUG0.x; jug.y=JUG0.y;
+  render();
+});
+cv.addEventListener("pointercancel",function(){dragging=false;pouring=false;jug.x=JUG0.x;jug.y=JUG0.y;render();});
+window.addEventListener("keydown",function(e){ if(e.key==="Escape"){ lampOn=!lampOn; render(); } });
+document.getElementById("btnEmpty").addEventListener("click",function(){ ml=0; dropped=[]; render(); });
+document.getElementById("btnLamp").addEventListener("click",function(){lampOn=!lampOn;render();});
+
+window.__tabaq={state:function(){
+  return {ml:ml,
+    hudMl:+document.getElementById("hudMl").getAttribute("data-v"),
+    cap:CAP,hudCap:+document.getElementById("hudCap").getAttribute("data-v"),
+    pours:pours,hudPours:+document.getElementById("hudPours").getAttribute("data-v"),
+    lastPour:lastPour,hudLast:+document.getElementById("hudLast").getAttribute("data-v"),
+    logRows:document.querySelectorAll("#logList li").length,
+    statePours:+document.getElementById("statePours").textContent,
+    lampOn:lampOn};
+}};
+render();
+})();
+</script>
+</body>
+</html>
