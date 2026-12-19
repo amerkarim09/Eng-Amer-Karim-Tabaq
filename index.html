@@ -66,7 +66,7 @@ var W=900,H=560;cv.width=W;cv.height=H;
 var TABLE={x:W*0.14,y:H*0.60,w:W*0.72,h:H*0.06};
 var BOWL={x:W*0.56,y:H*0.53,w:W*0.20,h:H*0.10};
 var JUG0={x:W*0.24,y:H*0.44};
-var CAP=500, ml=0, pours=0, lastPour=0, log=[], lampOn=true;
+var CAP=500, ml=0, mlF=0, mlAtStart=0, pours=0, lastPour=0, log=[], lampOn=true;
 var dragging=false, jug={x:JUG0.x,y:JUG0.y}, pouring=false, pourAcc=0, dropped=[], lastT=0;
 var AC=null;
 
@@ -231,10 +231,11 @@ function loop(ts){
   if(!lastFrame) lastFrame=ts;
   var dt=Math.min(120,ts-lastFrame); lastFrame=ts;
   var add=dt*0.09;                     /* ~90 ml per second */
-  pourAcc+=add;
-  var room=CAP-ml;
+  var room=CAP-mlF;
   var real=Math.min(add,Math.max(0,room));
-  ml=Math.round(ml+real);
+  mlF=Math.min(CAP,mlF+real);
+  ml=Math.round(mlF);
+  pourAcc+=real;
   if(real<add){ /* overflow */
     dropped.push({x:BOWL.x+BOWL.w*0.7+Math.random()*20,y:TABLE.y+6,vy:0.6});
     if(dropped.length>16) dropped.shift();
@@ -248,6 +249,8 @@ cv.addEventListener("pointerdown",function(e){
   var p=toCanvas(e);
   if(p[0]>jug.x-30&&p[0]<jug.x+100&&p[1]>jug.y-90&&p[1]<jug.y+40){
     dragging=true;
+    mlAtStart=ml;
+    pourAcc=0;
     try{cv.setPointerCapture(e.pointerId);}catch(err){}
   }
 });
@@ -264,10 +267,11 @@ cv.addEventListener("pointerup",function(){
   if(!dragging) return;
   dragging=false;
   pouring=false;
-  if(pourAcc>1){
+  var delta=ml-mlAtStart;
+  if(delta>0){
     pours++;
-    lastPour=Math.round(pourAcc);
-    log.push(Math.round(pourAcc));
+    lastPour=delta;
+    log.push(delta);
   }
   pourAcc=0;
   jug.x=JUG0.x; jug.y=JUG0.y;
@@ -275,7 +279,7 @@ cv.addEventListener("pointerup",function(){
 });
 cv.addEventListener("pointercancel",function(){dragging=false;pouring=false;jug.x=JUG0.x;jug.y=JUG0.y;render();});
 window.addEventListener("keydown",function(e){ if(e.key==="Escape"){ lampOn=!lampOn; render(); } });
-document.getElementById("btnEmpty").addEventListener("click",function(){ ml=0; dropped=[]; render(); });
+document.getElementById("btnEmpty").addEventListener("click",function(){ ml=0; mlF=0; dropped=[]; render(); });
 document.getElementById("btnLamp").addEventListener("click",function(){lampOn=!lampOn;render();});
 
 window.__tabaq={state:function(){
